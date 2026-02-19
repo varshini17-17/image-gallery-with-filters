@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Image Gallery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:white;
+  text-align:center;
+}
+
+.container{
+  max-width:1100px;
+  margin:40px auto;
+  padding:20px;
+}
+
+h1{
+  margin-bottom:20px;
+}
+
+/* Filters */
+.filters{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-bottom:20px;
+}
+
+input, select{
+  padding:10px;
+  border-radius:8px;
+  border:none;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#22c55e;
+  color:white;
+}
+
+button:hover{
+  background:#16a34a;
+}
+
+/* Gallery Grid */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+}
+
+.card{
+  position:relative;
+  overflow:hidden;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+.card img{
+  width:100%;
+  height:250px;
+  object-fit:cover;
+  transition:0.3s;
+}
+
+.card:hover img{
+  transform:scale(1.1);
+}
+
+/* Modal */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal img{
+  max-width:90%;
+  max-height:80%;
+  border-radius:15px;
+}
+
+.modal span{
+  position:absolute;
+  top:20px;
+  right:30px;
+  font-size:30px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🖼 Image Gallery</h1>
+
+<div class="filters">
+  <input type="text" id="search" placeholder="Search images...">
+  <select id="categoryFilter">
+    <option value="all">All Categories</option>
+    <option value="nature">Nature</option>
+    <option value="animals">Animals</option>
+    <option value="tech">Tech</option>
+  </select>
+  <button onclick="filterImages()">Filter</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <span onclick="closeModal()">✖</span>
+  <img id="modalImg">
+</div>
+
+<script>
+
+const images = [
+  {src:"https://picsum.photos/id/1018/600/400", title:"Mountain View", category:"nature"},
+  {src:"https://picsum.photos/id/1025/600/400", title:"Cute Dog", category:"animals"},
+  {src:"https://picsum.photos/id/1043/600/400", title:"Forest", category:"nature"},
+  {src:"https://picsum.photos/id/1050/600/400", title:"Laptop Setup", category:"tech"},
+  {src:"https://picsum.photos/id/1062/600/400", title:"Lion", category:"animals"},
+  {src:"https://picsum.photos/id/180/600/400", title:"City Tech", category:"tech"},
+  {src:"https://picsum.photos/id/1074/600/400", title:"River", category:"nature"}
+];
+
+const gallery = document.getElementById("gallery");
+
+function displayImages(filtered){
+  gallery.innerHTML="";
+  filtered.forEach(img=>{
+    const div = document.createElement("div");
+    div.className="card";
+    div.innerHTML=`<img src="${img.src}" alt="${img.title}">`;
+    div.onclick=()=>openModal(img.src);
+    gallery.appendChild(div);
+  });
+}
+
+function filterImages(){
+  const searchValue = document.getElementById("search").value.toLowerCase();
+  const categoryValue = document.getElementById("categoryFilter").value;
+
+  const filtered = images.filter(img=>{
+    const matchesSearch = img.title.toLowerCase().includes(searchValue);
+    const matchesCategory = categoryValue==="all" || img.category===categoryValue;
+    return matchesSearch && matchesCategory;
+  });
+
+  displayImages(filtered);
+}
+
+function openModal(src){
+  document.getElementById("modalImg").src = src;
+  document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+displayImages(images);
+
+</script>
+
+</body>
+</html>
